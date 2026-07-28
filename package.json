@@ -1,0 +1,13 @@
+{
+  "name": "dm-outreach-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Instagram DM outreach tracker for the med spa Leak Call campaign.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

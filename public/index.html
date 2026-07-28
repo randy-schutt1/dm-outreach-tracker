@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0e7490" />
+<title>DM Outreach Tracker</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #131c2e;
+    --panel2: #1b2740;
+    --line: #26344f;
+    --text: #e8eef7;
+    --muted: #93a3bd;
+    --brand: #16b8c4;
+    --brand2: #0e7490;
+    --good: #28c785;
+    --warn: #f0b429;
+    --bad: #ef5b6b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  a { color: var(--brand); }
+  h1, h2, h3 { margin: 0; font-weight: 700; }
+  button { font: inherit; cursor: pointer; }
+  input, select, textarea {
+    font: inherit; width: 100%; padding: 9px 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+  textarea { resize: vertical; min-height: 60px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(180deg, #0e1a2e, #0b1220);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px calc(10px + env(safe-area-inset-top));
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--brand), var(--brand2)); display: grid; place-items: center; font-weight: 800; color: #042027; }
+  .brand-row h1 { font-size: 17px; }
+  .brand-row .sub { font-size: 12px; color: var(--muted); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .card .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .card .v small { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .cap-card { grid-column: 1 / -1; background: linear-gradient(135deg, #0e2a2c, #122036); border-color: #1c5d52; }
+  .cap-card .v { font-size: 40px; }
+  .cap-card .v.over { color: var(--bad); }
+  .cap-card .v.ok { color: var(--good); }
+  .bar { height: 14px; background: var(--panel2); border-radius: 20px; margin-top: 10px; position: relative; overflow: hidden; border: 1px solid var(--line); }
+  .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--good), #5ce0a8); border-radius: 20px; transition: width .4s; }
+  .bar.over > span { background: linear-gradient(90deg, var(--warn), var(--bad)); }
+  .cap-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .conv { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .conv .pill { background: var(--panel2); border: 1px solid var(--line); border-radius: 20px; padding: 4px 11px; font-size: 13px; color: var(--muted); }
+  .conv .pill b { color: var(--text); }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0 10px; }
+  .toolbar .grow { flex: 1 1 160px; min-width: 120px; }
+  .btn { border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 13px; border-radius: 9px; font-weight: 600; }
+  .btn:hover { border-color: var(--brand); }
+  .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand2)); border: none; color: #042027; }
+  .btn.sm { padding: 6px 10px; font-size: 13px; }
+  .btn.danger { color: var(--bad); }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 7px 13px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-weight: 600; font-size: 13px; }
+  .tab.active { background: var(--brand2); color: #fff; border-color: var(--brand2); }
+  .tab .count { opacity: .8; }
+
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+
+  .lead { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .lead .head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .lead .name { font-size: 16px; font-weight: 700; }
+  .lead .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .lead .meta a { color: var(--brand); text-decoration: none; }
+  .lead .hook { font-size: 13px; color: var(--text); margin-top: 6px; background: var(--panel2); border-left: 3px solid var(--brand2); padding: 6px 9px; border-radius: 0 6px 6px 0; }
+  .status-select { width: auto; min-width: 170px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+  .lead .row2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .chip { font-size: 11px; padding: 3px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.due { color: var(--warn); border-color: var(--warn); }
+  .chip.overdue { color: var(--bad); border-color: var(--bad); }
+  .chip.chan { color: var(--brand); border-color: var(--brand2); }
+
+  .touch-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .touch-btns .btn { padding: 7px 10px; font-size: 12.5px; }
+
+  .lead .expand { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; display: none; }
+  .lead.open .expand { display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .status-select { min-width: 130px; } }
+  .field { margin-bottom: 4px; }
+
+  .touchlog { list-style: none; padding: 0; margin: 8px 0 0; }
+  .touchlog li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .touchlog .tt { font-weight: 600; }
+  .touchlog .dt { color: var(--muted); font-size: 12px; }
+  .touchlog .x { color: var(--bad); cursor: pointer; background: none; border: none; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(4,8,16,.7); display: none; align-items: flex-start; justify-content: center; z-index: 50; padding: 16px; overflow-y: auto; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 600px; padding: 18px; margin: 24px 0; }
+  .modal h2 { margin-bottom: 12px; }
+  .modal .grid2 { margin-bottom: 4px; }
+  .modal .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--good); color: #042; padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 99; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand-row">
+    <div class="logo">DM</div>
+    <div>
+      <h1>DM Outreach Tracker</h1>
+      <div class="sub">Med spa Leak Call campaign · Instagram DM sequence</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- DASHBOARD -->
+  <section class="stats" id="dashboard"></section>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn primary" onclick="openAdd()">+ Add lead</button>
+    <button class="btn" onclick="openBulk()">Import CSV / bulk add</button>
+    <button class="btn" onclick="exportCsv()">Export CSV</button>
+    <input class="grow" id="search" placeholder="Search name, city, handle, hook…" oninput="render()" />
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div>
+      <label>Status</label>
+      <select id="fStatus" onchange="render()"><option value="">All statuses</option></select>
+    </div>
+    <div>
+      <label>Channel</label>
+      <select id="fChannel" onchange="render()"><option value="">All channels</option></select>
+    </div>
+    <div>
+      <label>Sort by</label>
+      <select id="fSort" onchange="render()">
+        <option value="next">Next follow-up (soonest)</option>
+        <option value="lastDesc">Last touch (newest)</option>
+        <option value="lastAsc">Last touch (oldest)</option>
+        <option value="added">Date added (newest)</option>
+        <option value="name">Business name (A–Z)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="list"></div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let STAGES = [];
+let TOUCH_TYPES = [];
+let CHANNELS = [];
+let DAILY_CAP = 18;
+let DMS_TODAY = 0;
+
+let LEADS = [];
+let activeTab = 'tonight'; // tonight | engaged | replied | all
+let openIds = new Set();
+
+// ---------- date helpers ----------
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function startOfWeek() {
+  const d = new Date(); const day = (d.getDay() + 6) % 7;
+  d.setHours(0,0,0,0); d.setDate(d.getDate() - day); return d;
+}
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// ---------- api ----------
+async function api(path, opts) {
+  const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+  if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || res.status); }
+  return res.json();
+}
+async function loadMeta() {
+  const m = await api('/api/meta');
+  STAGES = m.stages; TOUCH_TYPES = m.touchTypes; CHANNELS = m.channels;
+  DAILY_CAP = m.dailyCap; DMS_TODAY = m.dmsSentToday;
+  fillFilters();
+}
+async function loadLeads() {
+  const data = await api('/api/leads');
+  LEADS = data.leads;
+  render();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// ---------- dashboard ----------
+function countTouchesToday(type) {
+  const today = todayStr();
+  let n = 0;
+  for (const l of LEADS) for (const t of (l.touches || []))
+    if (t.type === type && (t.datetime||'').slice(0,10) === today) n++;
+  return n;
+}
+function countByStatus(status) { return LEADS.filter(l => l.status === status).length; }
+
+function renderDashboard() {
+  const total = LEADS.length;
+  const sentToday = countTouchesToday('DM1 sent');
+  const overCap = sentToday > DAILY_CAP;
+  const pct = Math.min(100, Math.round(sentToday / DAILY_CAP * 100));
+
+  const replied = LEADS.filter(l => (l.touches||[]).some(t => t.type === 'They replied') || !['New','Engaged','DM1 Sent'].includes(l.status)).length;
+  const dm1Total = LEADS.filter(l => (l.touches||[]).some(t => t.type === 'DM1 sent')).length;
+  const booked = countByStatus('Call Booked') + countByStatus('Audit Sold') + countByStatus('Retainer');
+  const reply2booked = replied ? Math.round(booked/replied*100) : 0;
+  const dm2reply = dm1Total ? Math.round(replied/dm1Total*100) : 0;
+
+  document.getElementById('dashboard').innerHTML = `
+    <div class="card cap-card">
+      <div class="k">DM1s sent today — safe cap ${DAILY_CAP}/day (vary this day to day)</div>
+      <div class="v ${overCap?'over':'ok'}">${sentToday} <small>/ ${DAILY_CAP}</small></div>
+      <div class="bar ${overCap?'over':''}"><span style="width:${pct}%"></span></div>
+      <div class="cap-note">${overCap ? '⚠️ Over the safe manual-account threshold — stop cold DM1s for today.' : (DAILY_CAP - sentToday) + ' left in today\'s safe range.'}</div>
+    </div>
+
+    <div class="card">
+      <div class="k">Total Leads</div>
+      <div class="v">${total}</div>
+    </div>
+    <div class="card">
+      <div class="k">New (not yet engaged)</div>
+      <div class="v">${countByStatus('New')}</div>
+    </div>
+    <div class="card">
+      <div class="k">DM1 Sent</div>
+      <div class="v">${dm1Total}</div>
+    </div>
+    <div class="card">
+      <div class="k">Replied</div>
+      <div class="v">${replied}</div>
+    </div>
+    <div class="card">
+      <div class="k">Calls Booked</div>
+      <div class="v">${countByStatus('Call Booked')}</div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="k">Conversion</div>
+      <div class="conv">
+        <span class="pill">DM1 sent <b>${dm1Total}</b></span>
+        <span class="pill">→ Replied <b>${replied}</b> <b>(${dm2reply}%)</b></span>
+        <span class="pill">→ Booked/Sold <b>${booked}</b> <b>(${reply2booked}%)</b></span>
+      </div>
+    </div>`;
+}
+
+// ---------- filters / list ----------
+function dueState(l) {
+  if (!l.nextFollowUp) return '';
+  const t = todayStr();
+  if (l.nextFollowUp < t) return 'overdue';
+  if (l.nextFollowUp === t) return 'due';
+  return '';
+}
+
+function visibleLeads() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const fStatus = document.getElementById('fStatus').value;
+  const fChannel = document.getElementById('fChannel').value;
+  const sort = document.getElementById('fSort').value;
+
+  let arr = LEADS.slice();
+
+  if (activeTab === 'tonight') {
+    // tonight's batch: New leads ready to be engaged/DM'd, capped visually to the daily cap
+    arr = arr.filter(l => l.status === 'New' || l.status === 'Engaged');
+  } else if (activeTab === 'engaged') {
+    arr = arr.filter(l => l.status === 'Engaged' || l.status === 'DM1 Sent');
+  } else if (activeTab === 'replied') {
+    arr = arr.filter(l => (l.touches||[]).some(t => t.type === 'They replied') || ['Replied','Value Offered (DM2)','Loom Sent (DM3)','Follow-up Sent (DM4)','Call Booked','Audit Sold','Retainer'].includes(l.status));
+  }
+  if (fStatus) arr = arr.filter(l => l.status === fStatus);
+  if (fChannel) arr = arr.filter(l => l.primaryChannel === fChannel);
+  if (q) arr = arr.filter(l => [l.businessName, l.city, l.instagramHandle, l.specificHook, l.ownerFirstName]
+    .some(v => (v || '').toLowerCase().includes(q)));
+
+  const byNext = (a, b) => (a.nextFollowUp || '9999').localeCompare(b.nextFollowUp || '9999');
+  const sorters = {
+    next: byNext,
+    lastDesc: (a, b) => (b.lastTouchDate || '').localeCompare(a.lastTouchDate || ''),
+    lastAsc: (a, b) => (a.lastTouchDate || '9999').localeCompare(b.lastTouchDate || ''),
+    added: (a, b) => (b.dateAdded || '').localeCompare(a.dateAdded || ''),
+    name: (a, b) => (a.businessName || '').localeCompare(b.businessName || ''),
+  };
+  arr.sort(sorters[sort] || byNext);
+  return arr;
+}
+
+function renderTabs() {
+  const newCount = countByStatus('New');
+  const engagedCount = LEADS.filter(l => l.status === 'Engaged' || l.status === 'DM1 Sent').length;
+  const repliedCount = LEADS.filter(l => (l.touches||[]).some(t => t.type === 'They replied') || ['Replied','Value Offered (DM2)','Loom Sent (DM3)','Follow-up Sent (DM4)','Call Booked','Audit Sold','Retainer'].includes(l.status)).length;
+  document.getElementById('tabs').innerHTML = `
+    <div class="tab ${activeTab==='tonight'?'active':''}" onclick="setTab('tonight')">Tonight's batch <span class="count">(${newCount})</span></div>
+    <div class="tab ${activeTab==='engaged'?'active':''}" onclick="setTab('engaged')">Engaged / DM1 sent <span class="count">(${engagedCount})</span></div>
+    <div class="tab ${activeTab==='replied'?'active':''}" onclick="setTab('replied')">Replied+ <span class="count">(${repliedCount})</span></div>
+    <div class="tab ${activeTab==='all'?'active':''}" onclick="setTab('all')">All leads <span class="count">(${LEADS.length})</span></div>`;
+}
+function setTab(t) { activeTab = t; render(); }
+
+function renderList() {
+  const arr = visibleLeads();
+  const el = document.getElementById('list');
+  if (!arr.length) {
+    el.innerHTML = `<div class="empty">${activeTab==='tonight' ? 'Nothing left in tonight\'s batch — import more leads or check other tabs.' : 'No leads here yet.'}</div>`;
+    return;
+  }
+  el.innerHTML = arr.map(leadHtml).join('');
+}
+
+function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function igLink(handle) {
+  if (!handle) return '';
+  const h = handle.replace(/^@/, '');
+  return `<a href="https://instagram.com/${esc(h)}" target="_blank" rel="noopener">📷 @${esc(h)}</a>`;
+}
+
+function leadHtml(l) {
+  const due = dueState(l);
+  const open = openIds.has(l.id);
+  const site = l.website ? `<a href="${esc(l.website.startsWith('http')?l.website:'https://'+l.website)}" target="_blank" rel="noopener">🌐 site</a>` : '';
+  const phoneLink = l.phone ? `<a href="tel:${esc(l.phone)}">📞 ${esc(l.phone)}</a>` : '';
+
+  const statusOpts = STAGES.map(s => `<option ${s===l.status?'selected':''}>${s}</option>`).join('');
+
+  const chips = [];
+  chips.push(`<span class="chip chan">${esc(l.primaryChannel)}</span>`);
+  if (l.city) chips.push(`<span class="chip">${esc(l.city)}</span>`);
+  if (l.lastTouchDate) chips.push(`<span class="chip">last: ${fmtDate(l.lastTouchDate)}</span>`);
+  if (l.nextFollowUp) chips.push(`<span class="chip ${due}">next: ${fmtDate(l.nextFollowUp)}</span>`);
+  if (l.googleRating) chips.push(`<span class="chip">★ ${esc(l.googleRating)} (${esc(l.googleReviews||'?')})</span>`);
+
+  const touchBtns = TOUCH_TYPES.map(tt =>
+    `<button class="btn sm" onclick="quickTouch('${l.id}','${esc(tt).replace(/'/g,"\\'")}')">${tt}</button>`).join('');
+
+  return `<div class="lead ${open?'open':''}" id="lead-${l.id}">
+    <div class="head">
+      <div>
+        <div class="name">${esc(l.businessName)}${l.ownerFirstName?(' <span style="color:var(--muted);font-weight:500">— '+esc(l.ownerFirstName)+'</span>'):''}</div>
+        <div class="meta">${[igLink(l.instagramHandle), site, phoneLink].filter(Boolean).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <select class="status-select" onchange="changeStatus('${l.id}', this.value)">${statusOpts}</select>
+    </div>
+
+    ${l.specificHook ? `<div class="hook">💡 ${esc(l.specificHook)}</div>` : ''}
+
+    <div class="row2">${chips.join('')}</div>
+
+    <div class="touch-btns">
+      <span style="align-self:center;color:var(--muted);font-size:12px">Log:</span>
+      ${touchBtns}
+      <button class="btn sm" onclick="toggleOpen('${l.id}')">${open?'Close ▲':'Details ▼'}</button>
+    </div>
+
+    <div class="expand">
+      ${expandHtml(l)}
+    </div>
+  </div>`;
+}
+
+function expandHtml(l) {
+  const chan = CHANNELS.map(c=>`<option ${c===l.primaryChannel?'selected':''}>${c}</option>`).join('');
+
+  const touches = (l.touches||[]).slice().sort((a,b)=>b.datetime.localeCompare(a.datetime)).map(t =>
+    `<li><div><span class="tt">${esc(t.type)}</span> ${t.note?('— '+esc(t.note)):''}<div class="dt">${fmtDateTime(t.datetime)}</div></div>
+      <button class="x" title="delete" onclick="delTouch('${l.id}','${t.id}')">✕</button></li>`).join('') ||
+    '<li style="color:var(--muted);border:none">No touches logged yet.</li>';
+
+  return `
+    <div class="grid2">
+      <div class="field"><label>Business name</label><input value="${esc(l.businessName)}" onchange="save('${l.id}','businessName',this.value)"></div>
+      <div class="field"><label>Owner first name</label><input value="${esc(l.ownerFirstName)}" onchange="save('${l.id}','ownerFirstName',this.value)"></div>
+      <div class="field"><label>City</label><input value="${esc(l.city)}" onchange="save('${l.id}','city',this.value)"></div>
+      <div class="field"><label>Instagram handle</label><input value="${esc(l.instagramHandle)}" onchange="save('${l.id}','instagramHandle',this.value)"></div>
+      <div class="field"><label>Website</label><input value="${esc(l.website)}" onchange="save('${l.id}','website',this.value)"></div>
+      <div class="field"><label>Phone</label><input value="${esc(l.phone)}" onchange="save('${l.id}','phone',this.value)"></div>
+      <div class="field"><label>Email</label><input value="${esc(l.email)}" onchange="save('${l.id}','email',this.value)"></div>
+      <div class="field"><label>Primary channel</label><select onchange="save('${l.id}','primaryChannel',this.value)">${chan}</select></div>
+      <div class="field"><label>Google rating</label><input value="${esc(l.googleRating)}" onchange="save('${l.id}','googleRating',this.value)"></div>
+      <div class="field"><label>Google reviews</label><input value="${esc(l.googleReviews)}" onchange="save('${l.id}','googleReviews',this.value)"></div>
+      <div class="field"><label>Next follow-up date</label><input type="date" value="${esc(l.nextFollowUp)}" onchange="save('${l.id}','nextFollowUp',this.value)"></div>
+    </div>
+    <div class="field"><label>Specific hook (the leak you'll mention)</label><textarea onchange="save('${l.id}','specificHook',this.value)">${esc(l.specificHook)}</textarea></div>
+    <div class="field"><label>Research note (credibility angle)</label><textarea onchange="save('${l.id}','researchNote',this.value)">${esc(l.researchNote)}</textarea></div>
+    <div class="field"><label>Notes</label><textarea onchange="save('${l.id}','notes',this.value)">${esc(l.notes)}</textarea></div>
+
+    <div class="section-title">Touch log (${(l.touches||[]).length})</div>
+    <ul class="touchlog">${touches}</ul>
+
+    <div style="display:flex;justify-content:space-between;margin-top:12px">
+      <span style="color:var(--muted);font-size:12px">Added ${fmtDate(l.dateAdded)}</span>
+      <button class="btn sm danger" onclick="delLead('${l.id}','${esc(l.businessName).replace(/'/g,"")}')">Delete lead</button>
+    </div>`;
+}
+
+// ---------- actions ----------
+function toggleOpen(id) { openIds.has(id) ? openIds.delete(id) : openIds.add(id); render(); }
+
+async function save(id, field, value) {
+  const l = LEADS.find(x=>x.id===id); if (l) l[field] = value;
+  try { const r = await api('/api/leads/'+id, { method:'PUT', body: JSON.stringify({ [field]: value }) });
+    Object.assign(l, r.lead); renderDashboard(); renderTabs();
+    if (field==='nextFollowUp') renderList();
+  } catch(e){ toast('Save failed'); }
+}
+
+async function changeStatus(id, value) {
+  const l = LEADS.find(x=>x.id===id); const prev = l.status; l.status = value;
+  try {
+    const r = await api('/api/leads/'+id, { method:'PUT', body: JSON.stringify({ status: value }) });
+    Object.assign(l, r.lead); toast('→ '+value); render();
+  } catch(e){ l.status = prev; toast('Update failed'); }
+}
+
+async function quickTouch(id, type) {
+  const l = LEADS.find(x=>x.id===id);
+  // sensible status auto-advance on the common sequence buttons
+  const advance = {
+    'Engaged (follow/like/comment)': 'Engaged',
+    'DM1 sent': 'DM1 Sent',
+    'DM2 sent (value offer)': 'Value Offered (DM2)',
+    'DM3 sent (Loom link)': 'Loom Sent (DM3)',
+    'DM4 sent (soft close)': 'Follow-up Sent (DM4)',
+    'They replied': 'Replied',
+    'Call booked': 'Call Booked',
+  };
+  const body = { type };
+  if (advance[type]) body.status = advance[type];
+  try {
+    const r = await api('/api/leads/'+id+'/touches', { method:'POST', body: JSON.stringify(body) });
+    Object.assign(l, r.lead);
+    toast(type+' logged');
+    await loadMeta();
+    renderDashboard(); renderList(); renderTabs();
+  } catch(e){ toast('Failed'); }
+}
+
+async function delTouch(id, touchId) {
+  const l = LEADS.find(x=>x.id===id);
+  try { const r = await api(`/api/leads/${id}/touches/${touchId}`, { method:'DELETE' });
+    Object.assign(l, r.lead); await loadMeta(); render(); } catch(e){ toast('Failed'); }
+}
+
+async function delLead(id, name) {
+  if (!confirm('Delete "'+name+'"? This cannot be undone.')) return;
+  try { await api('/api/leads/'+id, { method:'DELETE' });
+    LEADS = LEADS.filter(l=>l.id!==id); openIds.delete(id); render(); toast('Deleted'); }
+  catch(e){ toast('Failed'); }
+}
+
+// ---------- modals ----------
+function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id==='overlay') closeModal(); });
+
+function openAdd() {
+  const chan = CHANNELS.map(c=>`<option>${c}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <h2>Add lead</h2>
+    <div class="grid2">
+      <div class="field"><label>Business name *</label><input id="a_name" autofocus></div>
+      <div class="field"><label>Instagram handle</label><input id="a_ig" placeholder="@spa.name"></div>
+      <div class="field"><label>City</label><input id="a_city"></div>
+      <div class="field"><label>Website</label><input id="a_website"></div>
+      <div class="field"><label>Owner first name</label><input id="a_owner"></div>
+      <div class="field"><label>Channel</label><select id="a_chan">${chan}</select></div>
+    </div>
+    <div class="field"><label>Specific hook</label><textarea id="a_hook" placeholder="e.g. no live booking capture, phone-only"></textarea></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="submitAdd()">Add lead</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('a_name').focus(), 50);
+}
+
+async function submitAdd() {
+  const g = id => document.getElementById(id).value.trim();
+  const name = g('a_name');
+  if (!name) { toast('Name required'); return; }
+  const body = { businessName: name, instagramHandle: g('a_ig'), city: g('a_city'),
+    website: g('a_website'), ownerFirstName: g('a_owner'), primaryChannel: g('a_chan'), specificHook: g('a_hook') };
+  try { const r = await api('/api/leads', { method:'POST', body: JSON.stringify(body) });
+    LEADS.push(r.lead); closeModal(); render(); toast('Added'); }
+  catch(e){ toast('Failed: '+e.message); }
+}
+
+function openBulk() {
+  document.getElementById('modalBody').innerHTML = `
+    <h2>Import CSV / bulk add</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 8px">
+      Paste the <code>medspa-leads.csv</code> master file (or the batch2 expansion) directly — headers like
+      <code>business_name, instagram_handle, specific_hook</code> etc. are recognized automatically.<br>
+      Or paste simple lines: <b>Name, City, @handle</b>
+    </p>
+    <textarea id="b_text" style="min-height:200px" placeholder="business_name,owner_first_name,city,...
+FLAUNT. MED SPA,Melissa,Boca Raton,..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="submitBulk()">Add all</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('b_text').focus(), 50);
+}
+
+async function submitBulk() {
+  const text = document.getElementById('b_text').value;
+  if (!text.trim()) { toast('Nothing to add'); return; }
+  try { const r = await api('/api/leads/bulk', { method:'POST', body: JSON.stringify({ text }) });
+    await loadLeads(); closeModal(); toast(r.added + ' added'); }
+  catch(e){ toast('Failed: '+e.message); }
+}
+
+function exportCsv() { window.location = '/api/export.csv'; }
+
+// ---------- init ----------
+function render() { renderDashboard(); renderTabs(); renderList(); }
+
+function fillFilters() {
+  const fs = document.getElementById('fStatus'); fs.innerHTML = '<option value="">All statuses</option>' + STAGES.map(s=>`<option>${s}</option>`).join('');
+  const fc = document.getElementById('fChannel'); fc.innerHTML = '<option value="">All channels</option>' + CHANNELS.map(c=>`<option>${c}</option>`).join('');
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+(async function init() {
+  try {
+    await loadMeta();
+    await loadLeads();
+  } catch(e) {
+    document.getElementById('list').innerHTML = '<div class="empty">Could not reach server. Is it running?</div>';
+  }
+})();
+</script>
+</body>
+</html>
